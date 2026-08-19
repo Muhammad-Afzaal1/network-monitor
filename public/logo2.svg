@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <style>
+      .bg { fill: #111827; }
+      .ring { fill: none; stroke: #1e293b; stroke-width: 2; }
+      .node { fill: #2563eb; }
+      .node-accent { fill: #06b6d4; }
+      .path { fill: none; stroke: #3b82f6; stroke-width: 3; stroke-linecap: round; }
+      .path-accent { fill: none; stroke: #06b6d4; stroke-width: 3; stroke-linecap: round; }
+      .bar { fill: #2563eb; rx: 3; }
+      .bar-accent { fill: #06b6d4; rx: 3; }
+      .glow { fill: none; stroke: #2563eb; stroke-width: 1.5; opacity: 0.2; }
+    </style>
+  </defs>
+
+  <!-- Rounded square background -->
+  <rect x="16" y="16" width="480" height="480" rx="96" fill="#111827"/>
+
+  <!-- Outer subtle glow ring -->
+  <circle cx="256" cy="256" r="180" class="glow"/>
+
+  <!-- Inner ring -->
+  <circle cx="256" cy="256" r="150" class="ring" opacity="0.6"/>
+
+  <!-- === Unified Symbol === -->
+
+  <!-- 1. Data node (left) - small circle -->
+  <circle cx="178" cy="220" r="12" class="node"/>
+
+  <!-- Node inner highlight -->
+  <circle cx="176" cy="218" r="4" fill="#60a5fa" opacity="0.4"/>
+
+  <!-- 2. Flowing data path - curved line from node upward -->
+  <path d="M190 215 C 220 195, 230 180, 250 175" class="path"/>
+
+  <!-- Data flow accent dot on path -->
+  <circle cx="218" cy="197" r="4" class="node-accent" opacity="0.8"/>
+
+  <!-- 3. Rising bar/curve representing data usage -->
+  <!-- Low bar -->
+  <rect x="268" y="260" width="26" height="48" class="bar"/>
+
+  <!-- Medium bar -->
+  <rect x="304" y="230" width="26" height="78" class="bar"/>
+
+  <!-- High bar (accent) -->
+  <rect x="340" y="190" width="26" height="118" class="bar-accent"/>
+
+  <!-- Connecting line from path to bars -->
+  <path d="M255 175 C 265 175, 275 200, 281 230" class="path-accent" stroke-width="2" opacity="0.5"/>
+
+  <!-- Baseline -->
+  <line x1="256" y1="308" x2="378" y2="308" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Small data pulse accent -->
+  <circle cx="366" cy="190" r="5" class="node-accent" opacity="0.6"/>
+
+  <!-- Tiny network dots -->
+  <circle cx="210" cy="232" r="3" fill="#3b82f6" opacity="0.3"/>
+  <circle cx="230" cy="240" r="3" fill="#3b82f6" opacity="0.2"/>
+
+  <!-- Bottom-right subtle connection dot -->
+  <circle cx="350" cy="308" r="4" fill="#06b6d4" opacity="0.5"/>
+</svg>

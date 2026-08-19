@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <style>
+      .primary { fill: #1a2332; }
+      .accent { fill: #2ec4b6; }
+      .light { fill: #4a5a72; }
+      .dark-bg { fill: #0d1421; }
+    </style>
+  </defs>
+
+  <!-- Background circle for app icon context -->
+  <rect width="512" height="512" rx="92" ry="92" fill="#0d1421"/>
+
+  <!-- Outer ring - subtle network node, expanded to edges -->
+  <circle cx="256" cy="256" r="210" fill="none" stroke="#2ec4b6" stroke-width="3.5" opacity="0.25"/>
+
+  <!-- Secondary ring with dash pattern, expanded -->
+  <circle cx="256" cy="256" r="170" fill="none" stroke="#4a5a72" stroke-width="2" stroke-dasharray="8 12" opacity="0.45"/>
+
+  <!-- Network nodes - 3 small dots, repositioned outward -->
+  <circle cx="256" cy="76" r="9" fill="#2ec4b6" opacity="0.85"/>
+  <circle cx="136" cy="150" r="7" fill="#4a5a72" opacity="0.6"/>
+  <circle cx="376" cy="150" r="7" fill="#4a5a72" opacity="0.6"/>
+
+  <!-- Node connection lines -->
+  <line x1="256" y1="85" x2="143" y2="146" stroke="#4a5a72" stroke-width="2.5" opacity="0.4"/>
+  <line x1="256" y1="85" x2="369" y2="146" stroke="#4a5a72" stroke-width="2.5" opacity="0.4"/>
+  <line x1="143" y1="150" x2="369" y2="150" stroke="#4a5a72" stroke-width="2" opacity="0.3"/>
+
+  <!-- Central rising graph / data usage bar chart - larger, filling space -->
+  <!-- Bar 1 - lowest -->
+  <rect x="178" y="290" width="34" height="110" rx="5" fill="#1a2332" stroke="#2ec4b6" stroke-width="3"/>
+
+  <!-- Bar 2 - medium -->
+  <rect x="234" y="230" width="34" height="170" rx="5" fill="#1a2332" stroke="#2ec4b6" stroke-width="3"/>
+
+  <!-- Bar 3 - highest -->
+  <rect x="290" y="150" width="34" height="250" rx="5" fill="#2ec4b6" opacity="0.9"/>
+
+  <!-- Subtle highlight on highest bar -->
+  <rect x="290" y="150" width="12" height="250" rx="5" fill="#2ec4b6" opacity="0.3"/>
+
+  <!-- Horizontal baseline - extended -->
+  <line x1="156" y1="400" x2="346" y2="400" stroke="#4a5a72" stroke-width="2.5" opacity="0.5"/>
+
+  <!-- Download/upload indicators - subtle dots at bar tops -->
+  <!-- Up arrow indicator (upload) on bar 3 -->
+  <polygon points="307,136 299,150 315,150" fill="#2ec4b6" opacity="0.8"/>
+
+  <!-- Down arrow indicator (download) on bar 1 -->
+  <polygon points="195,408 187,394 203,394" fill="#4a5a72" opacity="0.5"/>
+
+  <!-- Small accent dot on right side -->
+  <circle cx="400" cy="200" r="6" fill="#2ec4b6" opacity="0.6"/>
+
+  <!-- Tiny data flow dots along the network lines -->
+  <circle cx="200" cy="115" r="4" fill="#2ec4b6" opacity="0.4"/>
+  <circle cx="312" cy="115" r="4" fill="#2ec4b6" opacity="0.4"/>
+
+  <!-- Outer subtle glow ring - expanded -->
+  <circle cx="256" cy="256" r="235" fill="none" stroke="#2ec4b6" stroke-width="1.5" opacity="0.12"/>
+</svg>
