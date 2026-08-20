@@ -4,17 +4,6 @@ import "./App.css";
 import "./Dashboard";
 import Dashboard from "./Dashboard";
 function App() {
-  const [greetMsg, setGreetMsg] = useState("");
-  const [name, setName] = useState("");
-  const [message, setMessage] = useState("");
-
-  async function greet() {
-    // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-    setGreetMsg(await invoke("greet", { name }));
-    setMessage(await invoke("my_custom_command"));
-  }
-
-
   return (
     <main className="container">
       <h1>Welcome to Network Monitor</h1>
@@ -25,23 +14,6 @@ function App() {
         </a>
       </div>
       <p>Click on the logo to learn more about us or connect with us.</p>
-
-      <form
-        className="row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          greet();
-        }}
-      >
-        <input
-          id="greet-input"
-          onChange={(e) => setName(e.currentTarget.value)}
-          placeholder="Enter a name..."
-        />
-        <button type="submit">Greet</button>
-      </form>
-      <p>{greetMsg}</p>
-      <p>{message}</p>
 
       <Dashboard/>
     </main>

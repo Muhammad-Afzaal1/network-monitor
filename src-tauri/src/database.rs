@@ -1,5 +1,5 @@
 use rusqlite::{params, Connection, Result};
-use tauri::AppHandle;
+use tauri::Manager;
 
 use crate::models::{NetworkInfo, UsageSummary};
 
@@ -51,9 +51,9 @@ pub fn initialize_database(app: &tauri::App) -> Result<(), Box<dyn std::error::E
 }
 
 pub fn process_network_info(
-    app:&tauri::AppHandle,
+    app: &tauri::AppHandle,
     current: &NetworkInfo,
-) -> Result <(), Box<std::error::Error>>{
+) -> Result<(), Box<dyn std::error::Error>> {
     let app_data_dir = app.path().app_data_dir()?;
     let db_path = app_data_dir.join("network_monitor.db");
 
@@ -69,8 +69,8 @@ pub fn process_network_info(
         params![&current.mac],
         |row|{
             Ok((
-                row.get::<_, u64>(0)?,
-                row.get::<_, u64>(1)?,
+                row.get::<_, i64>(0)? as u64,
+                row.get::<_, i64>(1)? as u64,
                 row.get::<_, i64>(2)?,
             ))
         },

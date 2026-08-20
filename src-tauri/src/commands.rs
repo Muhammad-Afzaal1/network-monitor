@@ -1,4 +1,5 @@
 use rusqlite::Connection;
+use tauri::Manager;
 
 use crate::database;
 use crate::models::UsageSummary;
