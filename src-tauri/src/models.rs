@@ -12,3 +12,14 @@ pub struct Usage {
     pub timestamp: i64,
 }
 
+#[derive(Debug, Clone, Serialize)]
+pub struct UsageSummary {
+    pub today_downloaded: i64,
+    pub today_uploaded: i64,
+
+    pub week_downloaded: i64,
+    pub week_uploaded: i64,
+
+    pub month_downloaded: i64,
+    pub month_uploaded: i64,
+}
