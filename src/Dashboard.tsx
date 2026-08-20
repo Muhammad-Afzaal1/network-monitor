@@ -114,7 +114,7 @@ export default function Dashboard() {
       {error && <p className="error">{error}</p>}
 
       <h2>Today</h2>
-      <div className="cards">
+      <div className="row">
         <Card label="Downloaded" value={humanBytes(todayDownloaded)} tone="download" />
         <Card label="Uploaded" value={humanBytes(todayUploaded)} tone="upload" />
         <Card label="Total" value={humanBytes(todayDownloaded + todayUploaded)} tone="total" />
@@ -150,7 +150,7 @@ export default function Dashboard() {
       </div>
 
       <h2>This Month</h2>
-      <div className="cards">
+      <div className="row">
         <Card label="Downloaded" value={humanBytes(usage?.month_downloaded ?? 0)} tone="download" />
         <Card label="Uploaded" value={humanBytes(usage?.month_uploaded ?? 0)} tone="upload" />
         <Card
