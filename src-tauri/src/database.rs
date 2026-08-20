@@ -60,43 +60,9 @@ pub fn initialize_database(app: &tauri::App) -> Result<(), Box<dyn std::error::E
     // Create tables
     conn.execute_batch(SCHEMA)?;
 
-    // Earlier versions declared `timestamp` as TEXT, which silently converted
-    // the integer unix timestamps to strings and broke every later read.
-    migrate_legacy_schema(&conn)?;
-
     println!("SQLite database initialized successfully.");
 
     Ok(())
-}
-
-/// Recreates the tables if they still use the legacy TEXT timestamp column.
-/// The data they hold is derived from cumulative counters, so a clean rebuild
-/// is safe and preferred over keeping a corrupt schema.
-fn migrate_legacy_schema(conn: &Connection) -> rusqlite::Result<()> {
-    let legacy_records = column_declared_text(conn, "records", "timestamp")?;
-    let legacy_usages = column_declared_text(conn, "usages", "timestamp")?;
-
-    if legacy_records || legacy_usages {
-        conn.execute_batch("DROP TABLE IF EXISTS usages; DROP TABLE IF EXISTS records;")?;
-        conn.execute_batch(SCHEMA)?;
-        println!("Migrated legacy schema: recreated records/usages with INTEGER timestamps.");
-    }
-
-    Ok(())
-}
-
-fn column_declared_text(
-    conn: &Connection,
-    table: &str,
-    column: &str,
-) -> rusqlite::Result<bool> {
-    conn.query_row(
-        "SELECT COUNT(*) FROM pragma_table_info(?1)
-         WHERE name = ?2 AND lower(type) = 'text'",
-        params![table, column],
-        |row| row.get::<_, i64>(0),
-    )
-    .map(|count| count > 0)
 }
 
 pub fn process_network_info(
@@ -367,51 +333,6 @@ mod tests {
         let conn = Connection::open_in_memory().unwrap();
         conn.execute_batch(SCHEMA).unwrap();
         conn
-    }
-
-    /// Reproduces the original bug: with a legacy TEXT `timestamp` column the
-    /// INTEGERS written on the first sample get stored as text, so reading them
-    /// back panics with InvalidColumnType and every later sample is lost.
-    #[test]
-    fn legacy_text_timestamp_is_migrated() {
-        let conn = Connection::open_in_memory().unwrap();
-        conn.execute_batch(
-            "CREATE TABLE records (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                transmitted INTEGER NOT NULL,
-                received INTEGER NOT NULL,
-                mac TEXT NOT NULL,
-                timestamp TEXT NOT NULL
-             );
-             CREATE TABLE usages (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                downloaded INTEGER NOT NULL,
-                uploaded INTEGER NOT NULL,
-                timestamp TEXT NOT NULL
-             );",
-        )
-        .unwrap();
-
-        migrate_legacy_schema(&conn).unwrap();
-
-        let record_ts: i64 = conn
-            .query_row(
-                "SELECT COUNT(*) FROM pragma_table_info('records')
-                 WHERE name = 'timestamp' AND lower(type) = 'integer'",
-                [],
-                |row| row.get(0),
-            )
-            .unwrap();
-        let usage_ts: i64 = conn
-            .query_row(
-                "SELECT COUNT(*) FROM pragma_table_info('usages')
-                 WHERE name = 'timestamp' AND lower(type) = 'integer'",
-                [],
-                |row| row.get(0),
-            )
-            .unwrap();
-        assert_eq!(record_ts, 1);
-        assert_eq!(usage_ts, 1);
     }
 
     /// Runs the exact sample flow: first sample inserts only a record, the

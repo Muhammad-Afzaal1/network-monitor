@@ -179,11 +179,9 @@ export default function Dashboard() {
   return (
     <div className="dashboard">
       <div className="row">
-        <button onClick={() => void refreshAll()}>Refresh</button>
+        <h2>Today</h2>
       </div>
       {error && <p className="error">{error}</p>}
-
-      <h2>Today</h2>
       <div className="row">
         <Card label="Downloaded" value={humanBytes(todayDownloaded)} tone="download" />
         <Card label="Uploaded" value={humanBytes(todayUploaded)} tone="upload" />
