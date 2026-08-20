@@ -15,7 +15,8 @@ pub fn run() {
         })
         .invoke_handler(
             tauri::generate_handler![
-                commands::get_usage_summary
+                commands::get_usage_summary,
+                commands::get_daily_usage
             ]
         )
         .run(tauri::generate_context!())
