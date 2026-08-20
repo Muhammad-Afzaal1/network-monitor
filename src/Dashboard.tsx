@@ -1,6 +1,18 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  Tooltip,
+  Legend,
+  type ChartOptions,
+} from "chart.js";
+import { Bar } from "react-chartjs-2";
 import { useCallback, useEffect, useMemo, useState } from "react";
+
+ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
 
 interface UsageSummary {
   today_downloaded: number;
@@ -46,9 +58,9 @@ function lastNDates(n: number): string[] {
   return out;
 }
 
-function weekdayShort(iso: string): string {
-  const names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  return names[new Date(`${iso}T00:00:00`).getDay()];
+function shortDate(iso: string): string {
+  const d = new Date(`${iso}T00:00:00`);
+  return `${d.getMonth() + 1}/${d.getDate()}`;
 }
 
 function Card({ label, value, tone }: { label: string; value: string; tone?: string }) {
@@ -101,7 +113,65 @@ export default function Dashboard() {
       }),
     [dates, dailyMap]
   );
-  const maxTotal = useMemo(() => Math.max(...chartRows.map((r) => r.total), 1), [chartRows]);
+  const chartData = useMemo(
+    () => ({
+      labels: chartRows.map((r) => shortDate(r.date)),
+      datasets: [
+        {
+          label: "Downloaded",
+          data: chartRows.map((r) => r.downloaded),
+          backgroundColor: "#396cd8",
+          borderRadius: 4,
+          borderSkipped: false,
+        },
+        {
+          label: "Uploaded",
+          data: chartRows.map((r) => r.uploaded),
+          backgroundColor: "#7c3aed",
+          borderRadius: 4,
+          borderSkipped: false,
+        },
+      ],
+    }),
+    [chartRows]
+  );
+
+  const chartOptions = useMemo<ChartOptions<"bar">>(
+    () => ({
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: { position: "top" },
+        tooltip: {
+          callbacks: {
+            title: (items) => {
+              const idx = items[0]?.dataIndex ?? 0;
+              return chartRows[idx]?.date ?? "";
+            },
+            label: (item) =>
+              `${item.dataset.label}: ${humanBytes(item.parsed.y ?? 0)}`,
+            footer: (items) => {
+              const total = items.reduce((sum, item) => sum + (item.parsed.y ?? 0), 0);
+              return `Total: ${humanBytes(total)}`;
+            },
+          },
+        },
+      },
+      scales: {
+        x: {
+          stacked: true,
+          grid: { display: false },
+        },
+        y: {
+          stacked: true,
+          beginAtZero: true,
+          ticks: { callback: (value) => humanBytes(Number(value)) },
+        },
+      },
+    }),
+    [chartRows]
+  );
 
   const todayDownloaded = usage?.today_downloaded ?? 0;
   const todayUploaded = usage?.today_uploaded ?? 0;
@@ -122,31 +192,12 @@ export default function Dashboard() {
 
       <h2>This Week</h2>
       <div className="chart-wrap">
-        <div className="legend">
-          <span className="legend-item"><span className="swatch down" />Downloaded</span>
-          <span className="legend-item"><span className="swatch up" />Uploaded</span>
+        <div className="chart-canvas">
+          <Bar data={chartData} options={chartOptions} />
         </div>
-        <div className="bars" role="img" aria-label="Daily usage for the last 8 days">
-          {chartRows.map((row) => {
-            const down = (row.downloaded / maxTotal) * 100;
-            const up = (row.uploaded / maxTotal) * 100;
-            const isToday = row.date === dates[dates.length - 1];
-            return (
-              <div className="bar-col" key={row.date}>
-                <div
-                  className="bar-stack"
-                  title={`${row.date} — Down ${humanBytes(row.downloaded)}, Up ${humanBytes(row.uploaded)}`}
-                >
-                  {up > 0 && <div className="bar-up" style={{ height: `${up}%` }} />}
-                  {down > 0 && <div className="bar-down" style={{ height: `${down}%` }} />}
-                </div>
-                <span className={`bar-day-label${isToday ? " today" : ""}`}>
-                  {isToday ? "Today" : weekdayShort(row.date)}
-                </span>
-              </div>
-            );
-          })}
-        </div>
+        <p className="chart-note">
+          Daily usage for the last 8 days. Hover a bar to see the total for that day.
+        </p>
       </div>
 
       <h2>This Month</h2>

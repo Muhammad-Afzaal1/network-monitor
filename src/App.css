@@ -170,82 +170,16 @@ button {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
 }
 
-.legend {
-  display: flex;
-  gap: 18px;
-  justify-content: center;
-  margin-bottom: 10px;
-  font-size: 0.8rem;
+.chart-canvas {
+  position: relative;
+  height: 260px;
 }
 
-.legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.swatch {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-}
-
-.swatch.down {
-  background: #396cd8;
-}
-
-.swatch.up {
-  background: #7c3aed;
-}
-
-.bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  height: 190px;
-}
-
-.bar-col {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-  height: 100%;
-  min-width: 0;
-}
-
-.bar-stack {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  width: 100%;
-  max-width: 44px;
-  height: 100%;
-  border-radius: 6px;
-  overflow: hidden;
-}
-
-.bar-down {
-  background: #396cd8;
-  min-height: 2px;
-}
-
-.bar-up {
-  background: #7c3aed;
-  min-height: 2px;
-}
-
-.bar-day-label {
-  font-size: 0.68rem;
+.chart-note {
+  font-size: 0.75rem;
   color: #8a8a8a;
-}
-
-.bar-day-label.today {
-  color: #396cd8;
-  font-weight: 700;
+  text-align: center;
+  margin: 8px 0 0;
 }
 
 @media (prefers-color-scheme: dark) {
