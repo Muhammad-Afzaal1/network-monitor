@@ -14,11 +14,26 @@ function getInitialTheme(): Theme {
 
 function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  const [isTopVisible, setIsTopVisible] = useState<boolean>(true);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("theme", theme);
   }, [theme]);
+
+  useEffect(() => {
+    const handleScroll = (): void => {
+      const currentScroll = window.scrollY;
+      setIsTopVisible(currentScroll < 20);
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
 
   const toggleTheme = () =>
     setTheme((t) => (t === "dark" ? "light" : "dark"));
@@ -33,18 +48,23 @@ function App() {
       >
         {theme === "dark" ? <MoonIcon /> : <SunIcon />}
       </button>
-
+      
       <main className="container">
-        <h1>Welcome to Network Monitor</h1>
-
-        <div className="row">
-          <a href="https://afzaal.online/" target="_blank">
-            <img src="/logo.svg" className="logo app" alt="Network Monitor Logo" />
-          </a>
+        <div className={`top-wrapper ${!isTopVisible ? 'hidden' : ''}`}>
+          <div className="top">
+            <h1>Welcome to Network Monitor</h1>
+            <div className="row">
+              <a href="https://afzaal.online/" target="_blank">
+                <img src="/logo.svg" className="logo app" alt="Network Monitor Logo" />
+              </a>
+            </div>
+            <p>Click on the logo to learn more about us or connect with us.</p>
+          </div>
         </div>
-        <p>Click on the logo to learn more about us or connect with us.</p>
-
-        <Dashboard />
+        
+        <div className={`dashboard-wrapper ${!isTopVisible ? 'expanded' : ''}`}>
+          <Dashboard />
+        </div>
       </main>
     </>
   );

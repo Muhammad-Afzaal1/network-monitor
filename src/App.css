@@ -51,13 +51,59 @@ body {
   flex-direction: column;
   justify-content: center;
   text-align: center;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 10vh 20px 40px;
+}
+
+/* TOP SECTION - Wrapper for smooth height transition */
+.top-wrapper {
+  max-height: 500px; /* Adjust based on your content height */
+  opacity: 1;
+  overflow: hidden;
+  transition: max-height 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+              opacity 0.5s ease-in-out,
+              margin-bottom 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  margin-bottom: 20px;
+}
+
+.top-wrapper.hidden {
+  max-height: 0;
+  opacity: 0;
+  margin-bottom: 0;
+}
+
+.top {
+  opacity: 1;
+  padding: 10px 0;
+  transition: opacity 0.5s ease-in-out;
+}
+
+/* DASHBOARD - Smooth transition for position */
+.dashboard-wrapper {
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+              margin-top 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translateY(0);
+}
+
+.dashboard-wrapper.expanded {
+  transform: translateY(0);
+  margin-top: 0;
+}
+
+/* Alternative: If you want the dashboard to smoothly slide up */
+.dashboard-wrapper.expanded {
+  transform: translateY(-20px);
+  margin-top: -10px;
 }
 
 .logo {
-  height: 12em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: 0.75s;
+  height: 12rem;
+  transition: transform 0.3s ease;
+}
+
+.logo:hover {
+  transform: scale(1.05);
 }
 
 .row {
@@ -116,6 +162,7 @@ h1 {
 .dashboard {
   max-width: 720px;
   margin: 0 auto;
+  transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .error {
@@ -138,7 +185,12 @@ h1 {
   box-shadow: 0 2px 6px var(--shadow);
   margin: 10px;
   transition: background-color 0.3s ease, border-color 0.3s ease,
-    box-shadow 0.3s ease;
+    box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px var(--shadow);
 }
 
 .card-label {
@@ -188,4 +240,33 @@ h1 {
   color: var(--chart-note);
   text-align: center;
   margin: 8px 0 0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+  .container {
+    padding: 8vh 12px 30px;
+  }
+  
+  .top-wrapper {
+    max-height: 400px;
+  }
+  
+  .logo {
+    height: 8rem;
+  }
+  
+  .cards {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  
+  .card {
+    margin: 5px;
+    padding: 12px 14px;
+  }
+  
+  .card-value {
+    font-size: 1.2rem;
+  }
 }
