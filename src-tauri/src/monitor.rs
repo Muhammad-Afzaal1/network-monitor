@@ -11,6 +11,8 @@ use crate::network;
 const SPEED_INTERVAL: Duration = Duration::from_millis(1000);
 /// Smoothing factor for the live speed (0..1). Lower = smoother/slower to react.
 const SPEED_ALPHA: f64 = 0.35;
+/// Id of the tray icon whose tooltip shows the live speed.
+const TRAY_ID: &str = "speed-tray";
 
 pub fn start_monitor(app: AppHandle) {
     let speed_app = app.clone();
@@ -68,6 +70,17 @@ pub fn start_monitor(app: AppHandle) {
                             upload_speed: smooth_up.max(0.0),
                         };
                         let _ = speed_app.emit("speed-update", speed);
+
+                        // Mirror the speed into the taskbar tray tooltip so it is
+                        // visible at a glance next to the system network icons.
+                        if let Some(tray) = speed_app.tray_by_id(TRAY_ID) {
+                            let tip = format!(
+                                "↓ {}  ↑ {}",
+                                human_bytes(smooth_down),
+                                human_bytes(smooth_up)
+                            );
+                            let _ = tray.set_tooltip(Some(&tip));
+                        }
                     }
                 }
 
@@ -77,4 +90,18 @@ pub fn start_monitor(app: AppHandle) {
             thread::sleep(SPEED_INTERVAL);
         }
     });
+}
+
+/// Format a byte count (can be fractional, e.g. bytes/sec) as a short
+/// human-readable string like "12.3 MB" or "840 B". Mirrors the JS helper.
+fn human_bytes(bytes: f64) -> String {
+    if !bytes.is_finite() || bytes <= 0.0 {
+        return "0 B".to_string();
+    }
+    let units = ["B", "KB", "MB", "GB", "TB"];
+    let exp = (bytes.ln() / 1024.0_f64.ln()).floor() as i32;
+    let exp = exp.clamp(0, units.len() as i32 - 1);
+    let value = bytes / 1024.0_f64.powi(exp);
+    let decimals = if value < 10.0 && exp > 0 { 1 } else { 0 };
+    format!("{:.*} {}", decimals, value, units[exp as usize])
 }
