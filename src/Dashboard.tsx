@@ -32,6 +32,11 @@ interface DailyUsage {
   total: number;
 }
 
+interface SpeedInfo {
+  download_speed: number;
+  upload_speed: number;
+}
+
 const DAY_COUNT = 8; // today + previous 7 days
 
 function humanBytes(bytes: number): string {
@@ -76,6 +81,16 @@ export default function Dashboard() {
   const [usage, setUsage] = useState<UsageSummary | null>(null);
   const [daily, setDaily] = useState<DailyUsage[]>([]);
   const [error, setError] = useState("");
+  const [speed, setSpeed] = useState<SpeedInfo>({ download_speed: 0, upload_speed: 0 });
+
+  useEffect(() => {
+    const un = listen<SpeedInfo>("speed-update", (e) => {
+      setSpeed(e.payload);
+    });
+    return () => {
+      un.then((fn) => fn());
+    };
+  }, []);
 
   const refreshAll = useCallback(async () => {
     try {
@@ -178,6 +193,14 @@ export default function Dashboard() {
 
   return (
     <div className="dashboard">
+      <div className="row">
+        <h2>Live Speed</h2>
+      </div>
+      <div className="row">
+        <Card label="↓ Download" value={`${humanBytes(speed.download_speed)}/s`} tone="download" />
+        <Card label="↑ Upload" value={`${humanBytes(speed.upload_speed)}/s`} tone="upload" />
+      </div>
+
       <div className="row">
         <h2>Today</h2>
       </div>

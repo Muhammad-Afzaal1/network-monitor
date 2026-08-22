@@ -19,3 +19,11 @@ pub struct UsageSummary {
     pub month_downloaded: i64,
     pub month_uploaded: i64,
 }
+
+/// Live transfer rate derived purely from OS cumulative counters.
+/// `download_speed`/`upload_speed` are bytes per second (smoothed).
+#[derive(Debug, Clone, Serialize)]
+pub struct SpeedInfo {
+    pub download_speed: f64,
+    pub upload_speed: f64,
+}
