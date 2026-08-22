@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import "./App.css";
 import Dashboard from "./Dashboard";
+import UpdateBanner from "./UpdateBanner";
 
 type Theme = "light" | "dark";
 
@@ -66,6 +67,8 @@ function App() {
           <Dashboard />
         </div>
       </main>
+
+      <UpdateBanner />
     </>
   );
 }
