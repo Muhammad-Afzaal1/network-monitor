@@ -28,6 +28,7 @@ pub fn run() {
         })
         .build();
 
+    #[allow(unused_mut)]
     let mut builder = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(traffic_plugin)

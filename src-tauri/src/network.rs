@@ -40,7 +40,7 @@ fn sysinfo_totals() -> (u64, u64) {
 }
 
 #[cfg(target_os = "android")]
-fn get_totals(app: &AppHandle<Wry>) -> Result<(u64, u64), Box<dyn std::error::Error>> {
+fn get_totals(_app: &AppHandle<Wry>) -> Result<(u64, u64), Box<dyn std::error::Error>> {
     if let Some(handle) = crate::TRAFFIC_HANDLE.get() {
         #[derive(serde::Deserialize)]
         struct Totals {
