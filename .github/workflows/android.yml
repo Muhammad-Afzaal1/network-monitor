@@ -80,8 +80,8 @@ jobs:
         if: always()
         run: |
           echo "=== keystore.properties ==="; cat src-tauri/gen/android/keystore.properties 2>/dev/null || echo MISSING
-          echo "=== gradle files ==="; find src-tauri/gen/android -name "*.gradle.kts" -o -name "*.gradle" 2>/dev/null
-          echo "=== signingConfigs block ==="; grep -n -A20 "signingConfigs" src-tauri/gen/android/app/build.gradle.kts 2>/dev/null || echo NONE
+          echo "=== ls keystore ==="; ls -la "$HOME/upload-keystore.jks" 2>/dev/null || echo "keystore MISSING"
+          echo "=== tauri.build.gradle.kts signingConfigs ==="; grep -n -A25 "signingConfigs" src-tauri/gen/android/app/tauri.build.gradle.kts 2>/dev/null || echo NONE
           echo "=== APK cert check ==="; for f in src-tauri/gen/android/app/build/outputs/apk/**/*.apk; do echo "$f"; unzip -l "$f" 2>/dev/null | grep -i "META-INF/.*\.\(\(RSA\)\|\(DSA\)\|\(SF\)\)" || echo "  NO SIGNATURE"; done
 
       - name: Upload APK
