@@ -60,6 +60,12 @@ jobs:
       - name: Init Android project
         run: pnpm tauri android init --ci
 
+      - name: Generate signing keystore
+        run: |
+          keytool -genkeypair -v -keystore "$HOME/upload-keystore.jks" -keyalg RSA -keysize 2048 -validity 10000 -alias network-monitor -storepass android -keypass android -dname "CN=network-monitor"
+          printf 'password=android\nkeyAlias=network-monitor\nstoreFile=%s/upload-keystore.jks\n' "$HOME" > src-tauri/gen/android/keystore.properties
+          cat src-tauri/gen/android/keystore.properties
+
       - name: Build APK
         run: pnpm tauri android build --target aarch64 --apk 2>&1 | tee build.log
 
