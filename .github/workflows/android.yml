@@ -61,10 +61,7 @@ jobs:
         run: pnpm tauri android init --ci
 
       - name: Generate signing keystore
-        run: |
-          keytool -genkeypair -v -keystore "$HOME/upload-keystore.jks" -keyalg RSA -keysize 2048 -validity 10000 -alias network-monitor -storepass android -keypass android -dname "CN=network-monitor"
-          printf 'password=android\nkeyAlias=network-monitor\nstoreFile=%s/upload-keystore.jks\n' "$HOME" > src-tauri/gen/android/keystore.properties
-          cat src-tauri/gen/android/keystore.properties
+        run: keytool -genkeypair -v -keystore "$HOME/upload-keystore.jks" -keyalg RSA -keysize 2048 -validity 10000 -alias network-monitor -storepass android -keypass android -dname "CN=network-monitor"
 
       - name: Build APK
         run: pnpm tauri android build --target aarch64 --apk 2>&1 | tee build.log
@@ -76,23 +73,32 @@ jobs:
           tail -n 100 build.log >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Debug signing config
-        if: always()
+      - name: Align and sign APK
         run: |
-          echo "=== keystore.properties ==="; cat src-tauri/gen/android/keystore.properties 2>/dev/null || echo MISSING
-          echo "=== ls keystore ==="; ls -la "$HOME/upload-keystore.jks" 2>/dev/null || echo "keystore MISSING"
-          echo "=== tauri.build.gradle.kts signingConfigs ==="; grep -n -A25 "signingConfigs" src-tauri/gen/android/app/tauri.build.gradle.kts 2>/dev/null || echo NONE
-          echo "=== APK cert check ==="; for f in src-tauri/gen/android/app/build/outputs/apk/**/*.apk; do echo "$f"; unzip -l "$f" 2>/dev/null | grep -i "META-INF/.*\.\(\(RSA\)\|\(DSA\)\|\(SF\)\)" || echo "  NO SIGNATURE"; done
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/${{ env.ANDROID_BUILD_TOOLS }}"
+          SRC=$(find src-tauri/gen/android/app/build/outputs/apk -name "*.apk" | head -n1)
+          echo "Unsigned APK: $SRC"
+          ALIGNED=$(mktemp -d)/aligned.apk
+          "$BUILD_TOOLS/zipalign" -p 4 "$SRC" "$ALIGNED"
+          OUT="src-tauri/gen/android/app/build/outputs/apk/network-monitor.apk"
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks "$HOME/upload-keystore.jks" \
+            --ks-key-alias network-monitor \
+            --ks-pass pass:android \
+            --key-pass pass:android \
+            --out "$OUT" "$ALIGNED"
+          rm -f "$SRC"
+          "$BUILD_TOOLS/apksigner" verify --print-certs "$OUT"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: network-monitor-android-arm64
-          path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          path: src-tauri/gen/android/app/build/outputs/apk/network-monitor.apk
           if-no-files-found: error
 
       - name: Upload APK to GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          files: src-tauri/gen/android/app/build/outputs/apk/network-monitor.apk
