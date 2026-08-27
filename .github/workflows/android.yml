@@ -58,7 +58,14 @@ jobs:
         run: pnpm tauri android init --ci
 
       - name: Build APK
-        run: pnpm tauri android build --target aarch64 --apk
+        run: pnpm tauri android build --target aarch64 --apk 2>&1 | tee build.log
+
+      - name: Dump build log on failure
+        if: failure()
+        run: |
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          tail -n 100 build.log >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
