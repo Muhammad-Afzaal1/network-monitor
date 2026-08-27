@@ -6,6 +6,7 @@ on:
       - "v*"
     branches:
       - feat/android-build
+      - feat/android-traffic
   workflow_dispatch:
 
 permissions:
@@ -59,6 +60,13 @@ jobs:
 
       - name: Init Android project
         run: pnpm tauri android init --ci
+
+      - name: Add Android traffic-stats plugin
+        run: |
+          DEST="src-tauri/gen/android/app/src/main/java/com/afzaa/network_monitor"
+          mkdir -p "$DEST"
+          cp src-tauri/android/NetworkMonitorPlugin.kt "$DEST/NetworkMonitorPlugin.kt"
+          echo "Copied plugin to $DEST"
 
       - name: Generate signing keystore
         run: keytool -genkeypair -v -keystore "$HOME/upload-keystore.jks" -keyalg RSA -keysize 2048 -validity 10000 -alias network-monitor -storepass android -keypass android -dname "CN=network-monitor"

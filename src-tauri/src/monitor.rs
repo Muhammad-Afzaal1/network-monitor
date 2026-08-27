@@ -1,7 +1,7 @@
 use std::thread;
 use std::time::{Duration, Instant};
 
-use tauri::{AppHandle, Emitter};
+use tauri::{AppHandle, Emitter, Wry};
 
 use crate::database;
 use crate::models::SpeedInfo;
@@ -12,7 +12,7 @@ const SPEED_INTERVAL: Duration = Duration::from_millis(1000);
 /// Smoothing factor for the live speed (0..1). Lower = smoother/slower to react.
 const SPEED_ALPHA: f64 = 0.35;
 
-pub fn start_monitor(app: AppHandle) {
+pub fn start_monitor(app: AppHandle<Wry>) {
     let speed_app = app.clone();
 
     // Periodic usage accounting (cumulative totals -> daily/weekly/monthly).
@@ -20,7 +20,7 @@ pub fn start_monitor(app: AppHandle) {
         loop {
             println!("Collecting network information...");
 
-            match network::get_network_info() {
+            match network::get_network_info(&app) {
                 Ok(network_info) => {
                     println!(
                         "MAC: {} | RX: {} | TX: {}",
@@ -51,7 +51,7 @@ pub fn start_monitor(app: AppHandle) {
         let mut smooth_up = 0.0f64;
 
         loop {
-            if let Ok(info) = network::get_network_info() {
+            if let Ok(info) = network::get_network_info(&speed_app) {
                 let now = Instant::now();
 
                 if let Some((prev_rx, prev_tx, prev_time)) = last {
